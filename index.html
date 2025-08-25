@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kamus Jepang</title>
+    <meta name="description"
+        content="Kamus bahasa Jepang interaktif: cari kosakata, filter kategori, contoh kalimat, audio pelafalan, tema gelap." />
+    <style>
+        /* ----------------------- Root Theme ----------------------- */
+        :root {
+            --bg: #0b1020;
+            --bg-soft: #101733;
+            --card: #0f1630;
+            --muted: #9fb0ff;
+            --text: #e8ecff;
+            --text-dim: #b9c2ff;
+            --accent: #6ea8ff;
+            /* biru lembut */
+            --accent-2: #8ef3ff;
+            /* cyan */
+            --ok: #73e0a9;
+            --warn: #ffcf6e;
+            --danger: #ff8e8e;
+            --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+            --radius: 18px;
+        }
+
+        [data-theme="light"] {
+            --bg: #f7f8ff;
+            --bg-soft: #eef1ff;
+            --card: #ffffff;
+            --muted: #5a6ac9;
+            --text: #0e1330;
+            --text-dim: #334;
+            --accent: #3b82f6;
+            --accent-2: #22d3ee;
+            --shadow: 0 10px 25px rgb(16 24 40 / 0.08);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans", Cantarell, "Helvetica Neue", Arial;
+            background: radial-gradient(1200px 600px at 70% -100px, #1a2460 0%, transparent 60%),
+                radial-gradient(900px 500px at -10% -60px, #0c164f 0%, transparent 60%),
+                var(--bg);
+            color: var(--text);
+            letter-spacing: .2px;
+        }
+
+        /* ----------------------- Header / Hero ----------------------- */
+        .hero {
+            position: relative;
+            padding: 36px 16px 20px;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06) 0, rgba(255, 255, 255, 0) 60%);
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(28px, 3.8vw, 44px);
+            font-weight: 800;
+            letter-spacing: .5px
+        }
+
+        .hero p {
+            margin: 10px 0 0;
+            color: var(--text-dim)
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 10px
+        }
+
+        /* floating accents */
+        .blob {
+            position: absolute;
+            filter: blur(35px);
+            opacity: .45;
+            pointer-events: none;
+            mix-blend: screen;
+        }
+
+        .blob.a {
+            width: 280px;
+            height: 280px;
+            top: -90px;
+            right: -60px;
+            background: radial-gradient(circle at 30% 30%, var(--accent), transparent 60%);
+            animation: drift 18s ease-in-out infinite;
+        }
+
+        .blob.b {
+            width: 260px;
+            height: 260px;
+            bottom: -90px;
+            left: -60px;
+            background: radial-gradient(circle at 70% 70%, var(--accent-2), transparent 55%);
+            animation: drift 22s ease-in-out infinite reverse;
+        }
+
+        @keyframes drift {
+
+            0%,
+            100% {
+                transform: translate3d(0, 0, 0) scale(1)
+            }
+
+            50% {
+                transform: translate3d(10px, -8px, 0) scale(1.05)
+            }
+        }
+
+        /* ----------------------- Controls ----------------------- */
+        .controls {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 1fr;
+            margin: 16px 0 6px;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 999px;
+            padding: 10px 14px;
+            box-shadow: var(--shadow)
+        }
+
+        .search input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 16px;
+            padding: 6px
+        }
+
+        .search svg {
+            opacity: .85
+        }
+
+        .chipbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: auto;
+            padding-bottom: 6px;
+            scrollbar-width: none
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .03));
+            cursor: pointer;
+            transition: all .22s ease;
+            font-size: 13px;
+            color: var(--text-dim)
+        }
+
+        .chip:hover {
+            transform: translateY(-1px);
+            color: var(--text)
+        }
+
+        .chip.active {
+            color: #0a1220;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            border-color: transparent;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, .4)
+        }
+
+        .toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center
+        }
+
+        .toggle {
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: var(--card);
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: all .2s ease
+        }
+
+        .toggle[aria-pressed="true"] {
+            color: var(--text);
+            box-shadow: inset 0 0 0 1px var(--accent);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px
+        }
+
+        .btn {
+            --r: 999px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: var(--card);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: var(--r);
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .2s ease;
+            box-shadow: var(--shadow);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .btn:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(.99)
+        }
+
+        .btn .badge {
+            font-size: 12px;
+            color: var(--text-dim);
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .08)
+        }
+
+        .right-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        /* theme switch */
+        .switch {
+            width: 56px;
+            height: 30px;
+            border-radius: 999px;
+            background: var(--bg-soft);
+            border: 1px solid rgba(255, 255, 255, .1);
+            position: relative;
+            cursor: pointer
+        }
+
+        .knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #fff, #cbd5ff);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, .2);
+            transition: left .25s ease
+        }
+
+        [data-theme="light"] .knob {
+            left: 28px
+        }
+
+        /* ----------------------- Grid ----------------------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 16px;
+            margin: 16px 0 50px
+        }
+
+        @media(min-width:640px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(min-width:940px) {
+            .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* ----------------------- Card ----------------------- */
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform .5s cubic-bezier(.2, .6, .2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card[data-flip="true"] .card-inner {
+            transform: rotateY(180deg)
+        }
+
+        .side {
+            position: relative;
+            padding: 18px;
+            min-height: 160px;
+            backface-visibility: hidden
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+            border-top: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        .head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px
+        }
+
+        .pos {
+            font-size: 12px;
+            color: var(--text-dim);
+            padding: 6px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .08)
+        }
+
+        .jp {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            line-height: 1
+        }
+
+        .kanji {
+            font-size: clamp(26px, 4.8vw, 38px);
+            font-weight: 800
+        }
+
+        .kana {
+            font-size: clamp(18px, 3.6vw, 26px);
+            opacity: .9
+        }
+
+        .romaji {
+            font-size: 14px;
+            color: var(--muted);
+            letter-spacing: .4px
+        }
+
+        .id-mean {
+            margin-top: 10px;
+            font-size: 15px
+        }
+
+        .meta {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .tag {
+            font-size: 12px;
+            color: #0a1220;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            padding: 6px 10px;
+            border-radius: 999px
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .ghost {
+            color: var(--text-dim)
+        }
+
+        .card .actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .icon-btn {
+            border: none;
+            background: transparent;
+            color: var(--text);
+            padding: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .2s ease, transform .15s ease
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .icon-btn:active {
+            transform: scale(.96)
+        }
+
+        .example {
+            margin-top: 6px;
+            font-size: 14px
+        }
+
+        .example .jp-sent {
+            font-weight: 600
+        }
+
+        /* reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity .5s ease, transform .5s ease
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        /* Footer note */
+        .note {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin: 10px 0 30px
+        }
+
+        /* Dialog (Add word) */
+        dialog {
+            border: none;
+            border-radius: 18px;
+            background: var(--card);
+            color: var(--text);
+            width: min(680px, 92vw);
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, .5)
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px
+        }
+
+        .form .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .form label {
+            font-size: 12px;
+            color: var(--text-dim)
+        }
+
+        .form input,
+        .form select,
+        .form textarea {
+            background: var(--bg-soft);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 10px
+        }
+
+        .form textarea {
+            grid-column: 1 / -1;
+            min-height: 80px
+        }
+
+        .actions-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px
+        }
+
+        .kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            background: rgba(255, 255, 255, .06)
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                transition: none
+            }
+
+            .card-inner {
+                transition: none
+            }
+
+            .chip:hover {
+                transform: none
+            }
+
+            .btn:hover {
+                transform: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>📘 Kamus Jepang</h1>
+            <p>Cari kosakata, filter per kategori, dengar pelafalan, dan lihat contoh kalimat. Klik kartu untuk
+                membalik. Tekan <span class="kbd">/</span> untuk fokus ke kolom cari. <span class="kbd">Esc</span> untuk
+                bersihkan.</p>
+            <div class="blob a"></div>
+            <div class="blob b"></div>
+
+            <div class="controls">
+                <div class="search" role="search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true">
+                        <path d="M21 21l-3.8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                    </svg>
+                    <input id="q" type="text" placeholder="Cari romaji, kana, kanji, atau arti Bahasa Indonesia..."
+                        aria-label="Cari kata" />
+                </div>
+                <div class="toolbar">
+                    <div class="chipbar" id="chipbar" aria-label="Filter kategori"></div>
+                    <div class="right-tools">
+                        <div class="toggles" role="group" aria-label="Mode tampilan tulisan Jepang">
+                            <button class="toggle" data-script="all" aria-pressed="true">Semua</button>
+                            <button class="toggle" data-script="kanji" aria-pressed="false">Kanji</button>
+                            <button class="toggle" data-script="kana" aria-pressed="false">Kana</button>
+                            <button class="toggle" data-script="romaji" aria-pressed="false">Romaji</button>
+                        </div>
+                        <button id="add" class="btn" title="Tambah kosakata" aria-label="Tambah kosakata">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                            </svg>
+                            Tambah
+                        </button>
+                        <button id="exportBtn" class="btn" title="Ekspor kosakata ke JSON" aria-label="Ekspor JSON">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12 16v-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                <path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <rect x="4" y="16" width="16" height="4" rx="1.5" stroke="currentColor"
+                                    stroke-width="1.6" />
+                            </svg>
+                            <span class="badge">JSON</span>
+                        </button>
+                        <div id="theme" class="switch" role="switch" aria-label="Ganti tema">
+                            <div class="knob"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="grid" class="grid"></div>
+        <p class="note">Catatan: Ini bukan kamus <em>sepenuhnya lengkap</em>, namun sudah berisi ratusan kosakata dasar
+            yang bisa kamu kembangkan. Kamu bisa menambah kata sendiri (tersimpan di perangkat melalui
+            <code>localStorage</code>).</p>
+    </main>
+
+    <!-- Add Word Dialog -->
+    <dialog id="dlg">
+        <form method="dialog">
+            <h3 style="margin:0 0 10px; font-size:18px">Tambah Kosakata</h3>
+            <div class="form">
+                <div class="field"><label>Romaji</label><input id="f-romaji" required /></div>
+                <div class="field"><label>Kana (ひらがな / カタカナ)</label><input id="f-kana" /></div>
+                <div class="field"><label>Kanji</label><input id="f-kanji" /></div>
+                <div class="field"><label>Arti (ID)</label><input id="f-mean" required /></div>
+                <div class="field"><label>Kategori</label>
+                    <select id="f-cat">
+                        <option>Sapaan</option>
+                        <option>Angka</option>
+                        <option>Hari</option>
+                        <option>Bulan</option>
+                        <option>Warna</option>
+                        <option>Pronomina</option>
+                        <option>Verba</option>
+                        <option>Adjektiva</option>
+                        <option>Partikel</option>
+                        <option>Lainnya</option>
+                    </select>
+                </div>
+                <div class="field"><label>Kelas Kata (POS)</label>
+                    <select id="f-pos">
+                        <option>nomina</option>
+                        <option>verba</option>
+                        <option>adjektiva-i</option>
+                        <option>adjektiva-na</option>
+                        <option>partikel</option>
+                        <option>adverba</option>
+                        <option>sapaan</option>
+                        <option>bilangan</option>
+                        <option>keterangan waktu</option>
+                        <option>lainnya</option>
+                    </select>
+                </div>
+                <textarea id="f-example" placeholder="Contoh kalimat Jepang (opsional)"></textarea>
+                <textarea id="f-example-id" placeholder="Terjemahan Indonesia (opsional)"></textarea>
+            </div>
+            <div class="actions-row">
+                <button class="btn" value="cancel">Batal</button>
+                <button id="saveWord" class="btn" value="default">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        // ----------------------- Data -----------------------
+        /**
+         * Struktur item: {
+         *   romaji, kana, kanji, mean (ID), category, pos, example?, example_id?
+         * }
+         */
+        const WORDS_BASE = [
+            // Sapaan
+            { romaji: 'ohayou gozaimasu', kana: 'おはようございます', kanji: '', mean: 'selamat pagi (formal)', category: 'Sapaan', pos: 'sapaan', example: 'おはようございます。', example_id: 'Selamat pagi.' },
+            { romaji: 'ohayou', kana: 'おはよう', kanji: '', mean: 'selamat pagi (kasual)', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'konnichiwa', kana: 'こんにちは', kanji: '', mean: 'halo/selamat siang', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'konbanwa', kana: 'こんばんは', kanji: '', mean: 'selamat malam (menyapa)', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'oyasumi', kana: 'おやすみ', kanji: '', mean: 'selamat tidur (kasual)', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'sayounara', kana: 'さようなら', kanji: '', mean: 'selamat tinggal', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'arigatou', kana: 'ありがとう', kanji: '', mean: 'terima kasih (kasual)', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'arigatou gozaimasu', kana: 'ありがとうございます', kanji: '', mean: 'terima kasih (formal)', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'dou itashimashite', kana: 'どういたしまして', kanji: '', mean: 'sama-sama', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'sumimasen', kana: 'すみません', kanji: '', mean: 'permisi/maaf', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'gomen nasai', kana: 'ごめんなさい', kanji: '', mean: 'maaf', category: 'Sapaan', pos: 'sapaan' },
+            { romaji: 'onegai shimasu', kana: 'お願いします', kanji: 'お願いします', mean: 'tolong/silakan (meminta)', category: 'Sapaan', pos: 'sapaan' },
+
+            // Angka 0-10 + 100, 1000
+            { romaji: 'rei', kana: 'れい', kanji: '零', mean: 'nol', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'zero', kana: 'ゼロ', kanji: '', mean: 'nol', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'ichi', kana: 'いち', kanji: '一', mean: 'satu', category: 'Angka', pos: 'bilangan', example: '一(いち)から始(はじ)める。', example_id: 'Mulai dari satu.' },
+            { romaji: 'ni', kana: 'に', kanji: '二', mean: 'dua', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'san', kana: 'さん', kanji: '三', mean: 'tiga', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'yon', kana: 'よん', kanji: '四', mean: 'empat', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'go', kana: 'ご', kanji: '五', mean: 'lima', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'roku', kana: 'ろく', kanji: '六', mean: 'enam', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'nana', kana: 'なな', kanji: '七', mean: 'tujuh', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'hachi', kana: 'はち', kanji: '八', mean: 'delapan', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'kyuu', kana: 'きゅう', kanji: '九', mean: 'sembilan', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'juu', kana: 'じゅう', kanji: '十', mean: 'sepuluh', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'hyaku', kana: 'ひゃく', kanji: '百', mean: 'seratus', category: 'Angka', pos: 'bilangan' },
+            { romaji: 'sen', kana: 'せん', kanji: '千', mean: 'seribu', category: 'Angka', pos: 'bilangan' },
+
+            // Hari
+            { romaji: 'getsuyoubi', kana: 'げつようび', kanji: '月曜日', mean: 'Senin', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'kayoubi', kana: 'かようび', kanji: '火曜日', mean: 'Selasa', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'suiyoubi', kana: 'すいようび', kanji: '水曜日', mean: 'Rabu', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'mokuyoubi', kana: 'もくようび', kanji: '木曜日', mean: 'Kamis', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'kinyoubi', kana: 'きんようび', kanji: '金曜日', mean: 'Jumat', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'doyoubi', kana: 'どようび', kanji: '土曜日', mean: 'Sabtu', category: 'Hari', pos: 'keterangan waktu' },
+            { romaji: 'nichiyoubi', kana: 'にちようび', kanji: '日曜日', mean: 'Minggu', category: 'Hari', pos: 'keterangan waktu' },
+
+            // Bulan
+            { romaji: 'ichigatsu', kana: 'いちがつ', kanji: '一月', mean: 'Januari', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'nigatsu', kana: 'にがつ', kanji: '二月', mean: 'Februari', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'sangatsu', kana: 'さんがつ', kanji: '三月', mean: 'Maret', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'shigatsu', kana: 'しがつ', kanji: '四月', mean: 'April', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'gogatsu', kana: 'ごがつ', kanji: '五月', mean: 'Mei', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'rokugatsu', kana: 'ろくがつ', kanji: '六月', mean: 'Juni', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'shichigatsu', kana: 'しちがつ', kanji: '七月', mean: 'Juli', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'hachigatsu', kana: 'はちがつ', kanji: '八月', mean: 'Agustus', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'kugatsu', kana: 'くがつ', kanji: '九月', mean: 'September', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'juugatsu', kana: 'じゅうがつ', kanji: '十月', mean: 'Oktober', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'juuichigatsu', kana: 'じゅういちがつ', kanji: '十一月', mean: 'November', category: 'Bulan', pos: 'keterangan waktu' },
+            { romaji: 'juunigatsu', kana: 'じゅうにがつ', kanji: '十二月', mean: 'Desember', category: 'Bulan', pos: 'keterangan waktu' },
+
+            // Warna
+            { romaji: 'aka', kana: 'あか', kanji: '赤', mean: 'merah', category: 'Warna', pos: 'nomina' },
+            { romaji: 'ao', kana: 'あお', kanji: '青', mean: 'biru', category: 'Warna', pos: 'nomina' },
+            { romaji: 'midori', kana: 'みどり', kanji: '緑', mean: 'hijau', category: 'Warna', pos: 'nomina' },
+            { romaji: 'shiro', kana: 'しろ', kanji: '白', mean: 'putih', category: 'Warna', pos: 'nomina' },
+            { romaji: 'kuro', kana: 'くろ', kanji: '黒', mean: 'hitam', category: 'Warna', pos: 'nomina' },
+            { romaji: 'kiiro', kana: 'きいろ', kanji: '黄色', mean: 'kuning', category: 'Warna', pos: 'nomina' },
+            { romaji: 'murasaki', kana: 'むらさき', kanji: '紫', mean: 'ungu', category: 'Warna', pos: 'nomina' },
+            { romaji: 'orenji', kana: 'オレンジ', kanji: '', mean: 'oranye', category: 'Warna', pos: 'nomina' },
+            { romaji: 'pinku', kana: 'ピンク', kanji: '', mean: 'pink', category: 'Warna', pos: 'nomina' },
+            { romaji: 'chairo', kana: 'ちゃいろ', kanji: '茶色', mean: 'cokelat', category: 'Warna', pos: 'nomina' },
+            { romaji: 'haiiro', kana: 'はいいろ', kanji: '灰色', mean: 'abu-abu', category: 'Warna', pos: 'nomina' },
+
+            // Pronomina
+            { romaji: 'watashi', kana: 'わたし', kanji: '私', mean: 'saya', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'boku', kana: 'ぼく', kanji: '僕', mean: 'aku (laki-laki, kasual)', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'anata', kana: 'あなた', kanji: '', mean: 'kamu/Anda', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'kare', kana: 'かれ', kanji: '彼', mean: 'dia (laki-laki)', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'kanojo', kana: 'かのじょ', kanji: '彼女', mean: 'dia (perempuan)', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'watashitachi', kana: 'わたしたち', kanji: '私たち', mean: 'kami/kita', category: 'Pronomina', pos: 'nomina' },
+            { romaji: 'minna', kana: 'みんな', kanji: '皆', mean: 'semua/orang-orang', category: 'Pronomina', pos: 'nomina' },
+
+            // Verba
+            { romaji: 'taberu', kana: 'たべる', kanji: '食べる', mean: 'makan', category: 'Verba', pos: 'verba', example: 'ご飯(ごはん)を食(た)べる。', example_id: 'Makan nasi.' },
+            { romaji: 'nomu', kana: 'のむ', kanji: '飲む', mean: 'minum', category: 'Verba', pos: 'verba' },
+            { romaji: 'iku', kana: 'いく', kanji: '行く', mean: 'pergi', category: 'Verba', pos: 'verba' },
+            { romaji: 'kuru', kana: 'くる', kanji: '来る', mean: 'datang', category: 'Verba', pos: 'verba' },
+            { romaji: 'miru', kana: 'みる', kanji: '見る', mean: 'melihat/menonton', category: 'Verba', pos: 'verba' },
+            { romaji: 'kiku', kana: 'きく', kanji: '聞く', mean: 'mendengar/bertanya', category: 'Verba', pos: 'verba' },
+            { romaji: 'hanasu', kana: 'はなす', kanji: '話す', mean: 'berbicara', category: 'Verba', pos: 'verba' },
+            { romaji: 'benkyou suru', kana: 'べんきょうする', kanji: '勉強する', mean: 'belajar', category: 'Verba', pos: 'verba' },
+            { romaji: 'kaeru', kana: 'かえる', kanji: '帰る', mean: 'pulang', category: 'Verba', pos: 'verba' },
+            { romaji: 'aruku', kana: 'あるく', kanji: '歩く', mean: 'berjalan', category: 'Verba', pos: 'verba' },
+            { romaji: 'katsu', kana: 'かつ', kanji: '勝つ', mean: 'menang', category: 'Verba', pos: 'verba' },
+            { romaji: 'makeru', kana: 'まける', kanji: '負ける', mean: 'kalah', category: 'Verba', pos: 'verba' },
+
+            // Adjektiva
+            { romaji: 'ookii', kana: 'おおきい', kanji: '大きい', mean: 'besar', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'chiisai', kana: 'ちいさい', kanji: '小さい', mean: 'kecil', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'atarashii', kana: 'あたらしい', kanji: '新しい', mean: 'baru', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'furui', kana: 'ふるい', kanji: '古い', mean: 'lama/tua (benda)', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'takai', kana: 'たかい', kanji: '高い', mean: 'tinggi/mahal', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'yasui', kana: 'やすい', kanji: '安い', mean: 'murah', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'oishii', kana: 'おいしい', kanji: '美味しい', mean: 'enak/lezat', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'hayai', kana: 'はやい', kanji: '早い', mean: 'cepat (waktu)', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'osoi', kana: 'おそい', kanji: '遅い', mean: 'lambat/terlambat', category: 'Adjektiva', pos: 'adjektiva-i' },
+            { romaji: 'genki', kana: 'げんき', kanji: '元気', mean: 'sehat/bersemangat', category: 'Adjektiva', pos: 'adjektiva-na' },
+
+            // Partikel
+            { romaji: 'wa', kana: 'は', kanji: '', mean: 'penanda topik', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'ga', kana: 'が', kanji: '', mean: 'penanda subjek', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'no', kana: 'の', kanji: '', mean: 'kepemilikan/atribut', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'ni', kana: 'に', kanji: '', mean: 'ke/di (waktu/tempat)', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'de', kana: 'で', kanji: '', mean: 'di (lokasi aksi)/dengan', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'o', kana: 'を', kanji: '', mean: 'penanda objek langsung', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'mo', kana: 'も', kanji: '', mean: 'juga', category: 'Partikel', pos: 'partikel' },
+            { romaji: 'to', kana: 'と', kanji: '', mean: 'dan/dengan', category: 'Partikel', pos: 'partikel' },
+
+            // Lain-lain berguna
+            { romaji: 'doko', kana: 'どこ', kanji: '', mean: 'di mana', category: 'Lainnya', pos: 'adverba' },
+            { romaji: 'itsu', kana: 'いつ', kanji: '', mean: 'kapan', category: 'Lainnya', pos: 'adverba' },
+            { romaji: 'nani', kana: 'なに', kanji: '何', mean: 'apa', category: 'Lainnya', pos: 'adverba' },
+            { romaji: 'dare', kana: 'だれ', kanji: '誰', mean: 'siapa', category: 'Lainnya', pos: 'adverba' },
+            { romaji: 'ikura', kana: 'いくら', kanji: '', mean: 'berapa (harga)', category: 'Lainnya', pos: 'adverba' },
+            { romaji: 'doushite', kana: 'どうして', kanji: '', mean: 'mengapa/kenapa', category: 'Lainnya', pos: 'adverba' },
+        ];
+
+        // ----------------------- Utilities -----------------------
+        const $ = (sel, el = document) => el.querySelector(sel);
+        const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+        const byId = id => document.getElementById(id);
+
+        const strip = (s = '') => s.toLowerCase()
+            .normalize('NFD').replace(/\p{Diacritic}/gu, '')
+            .replace(/[ー–—]/g, '-')
+            .replace(/\s+/g, ' ').trim();
+
+        const escapeHTML = (s = '') => s
+            .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+        // localStorage helpers
+        const KEY_CUSTOM = 'jp_dict_custom_v1';
+        const KEY_PREF = 'jp_dict_pref_v1';
+
+        const loadCustom = () => { try { return JSON.parse(localStorage.getItem(KEY_CUSTOM) || '[]') } catch { return [] } };
+        const saveCustom = list => localStorage.setItem(KEY_CUSTOM, JSON.stringify(list || []));
+
+        const loadPref = () => { try { return JSON.parse(localStorage.getItem(KEY_PREF) || '{}') } catch { return {} } };
+        const savePref = obj => localStorage.setItem(KEY_PREF, JSON.stringify(obj || {}));
+
+        // speech
+        const speak = (text) => {
+            if (!('speechSynthesis' in window)) return alert('Browser tidak mendukung SpeechSynthesis');
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ja-JP';
+            u.rate = 1; u.pitch = 1; u.volume = 1;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(u);
+        };
+
+        // ----------------------- State -----------------------
+        let state = {
+            q: '',
+            category: 'Semua',
+            script: 'all', // all | kanji | kana | romaji
+        };
+
+        const categories = () => ['Semua', ...Array.from(new Set(getAllWords().map(w => w.category)))];
+
+        function getAllWords() {
+            return [...WORDS_BASE, ...loadCustom()].map((w, i) => ({ id: i + 1, ...w }));
+        }
+
+        // ----------------------- Render -----------------------
+        const grid = byId('grid');
+
+        function renderChips() {
+            const wrap = byId('chipbar');
+            wrap.innerHTML = '';
+            for (const c of categories()) {
+                const b = document.createElement('button');
+                b.className = 'chip' + (state.category === c ? ' active' : '');
+                b.textContent = c; b.setAttribute('data-cat', c);
+                b.addEventListener('click', () => { state.category = c; renderChips(); render(); });
+                wrap.appendChild(b);
+            }
+        }
+
+        function cardHTML(w) {
+            const prefer = state.script;
+            const K = escapeHTML(w.kanji || '');
+            const H = escapeHTML(w.kana || '');
+            const R = escapeHTML(w.romaji || '');
+            const bigKanji = prefer === 'kanji' ? ' style="font-size:clamp(30px,5.6vw,44px)"' : '';
+            const bigKana = prefer === 'kana' ? ' style="font-size:clamp(24px,4.6vw,34px)"' : '';
+            const bigRomaji = prefer === 'romaji' ? ' style="font-size:16px"' : '';
+            const tag = `<span class="tag">${escapeHTML(w.category || '')}</span>`;
+            const pos = `<span class="pos">${escapeHTML(w.pos || '')}</span>`;
+            const example = w.example ? `
+        <div class="example"><div class="jp-sent">${escapeHTML(w.example)}</div>
+        <div class="id-sent ghost">${escapeHTML(w.example_id || '')}</div></div>
+      `: '';
+
+            return `
+        <div class="card" data-id="${w.id}">
+          <div class="card-inner">
+            <div class="side front">
+              <div class="head">
+                <div class="row">${pos}${tag}</div>
+                <div class="actions">
+                  <button class="icon-btn speak" title="Putar audio" aria-label="Putar audio">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10h4l5-4v12l-5-4H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 010 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </button>
+                  <button class="icon-btn flip" title="Lihat contoh" aria-label="Balik kartu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="jp">
+                ${K ? `<span class="kanji"${bigKanji}>${K}</span>` : ''}
+                ${H ? `<span class="kana"${bigKana}>${H}</span>` : ''}
+                ${R ? `<span class="romaji"${bigRomaji}>${R}</span>` : ''}
+              </div>
+              <div class="id-mean">${escapeHTML(w.mean || '')}</div>
+            </div>
+            <div class="side back">
+              <div class="head">
+                <div class="row"><span class="ghost">Contoh & Catatan</span></div>
+                <div class="actions">
+                  <button class="icon-btn flip" title="Kembali" aria-label="Kembali">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+              ${example || '<div class="ghost">Belum ada contoh. Tambahkan versimu sendiri di menu tambah.</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function render() {
+            const q = strip(state.q);
+            const cat = state.category;
+            const list = getAllWords().filter(w => {
+                const inCat = (cat === 'Semua' || w.category === cat);
+                if (!inCat) return false;
+                if (!q) return true;
+                const text = strip([w.romaji, w.kana, w.kanji, w.mean, w.pos, w.category].filter(Boolean).join(' '));
+                return text.includes(q);
+            });
+            grid.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            list.forEach((w, i) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'reveal';
+                wrap.innerHTML = cardHTML(w);
+                frag.appendChild(wrap);
+            });
+            grid.appendChild(frag);
+            attachCardEvents();
+            revealOnScroll();
+            byId('exportBtn').querySelector('.badge').textContent = list.length + ' kata';
+        }
+
+        function attachCardEvents() {
+            $$('.card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const isBtn = e.target.closest('.icon-btn');
+                    if (isBtn && isBtn.classList.contains('speak')) {
+                        const id = Number(card.getAttribute('data-id'));
+                        const w = getAllWords().find(x => x.id === id);
+                        speak(w.kana || w.romaji);
+                        e.stopPropagation();
+                        return;
+                    }
+                    if (isBtn && isBtn.classList.contains('flip')) {
+                        card.setAttribute('data-flip', card.getAttribute('data-flip') === 'true' ? 'false' : 'true');
+                        e.stopPropagation();
+                        return;
+                    }
+                    // klik area kartu (bukan tombol) -> flip
+                    if (!isBtn) {
+                        card.setAttribute('data-flip', card.getAttribute('data-flip') === 'true' ? 'false' : 'true');
+                    }
+                });
+            });
+        }
+
+        function revealOnScroll() {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(en => {
+                    if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+                });
+            }, { rootMargin: '0px 0px -10% 0px' });
+            $$('.reveal').forEach(el => io.observe(el));
+        }
+
+        // ----------------------- Controls Init -----------------------
+        function initChips() { renderChips(); }
+
+        function initToggles() {
+            const pref = loadPref();
+            if (pref.script) state.script = pref.script;
+            $$('.toggle').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.script === state.script));
+                btn.addEventListener('click', () => {
+                    state.script = btn.dataset.script;
+                    $$('.toggle').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+                    savePref({ ...loadPref(), script: state.script });
+                    render();
+                })
+            })
+        }
+
+        function initSearch() {
+            const input = byId('q');
+            input.addEventListener('input', (e) => { state.q = e.target.value; render(); });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+                if (e.key === 'Escape') { input.value = ''; state.q = ''; render(); }
+            });
+        }
+
+        function initTheme() {
+            const isLight = localStorage.getItem('jp_theme') === 'light';
+            if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+            byId('theme').addEventListener('click', () => {
+                const cur = document.documentElement.getAttribute('data-theme');
+                const next = cur === 'light' ? null : 'light';
+                if (next) document.documentElement.setAttribute('data-theme', next); else document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('jp_theme', next || 'dark');
+            });
+        }
+
+        function initAddDialog() {
+            const dlg = byId('dlg');
+            byId('add').addEventListener('click', () => dlg.showModal());
+            byId('saveWord').addEventListener('click', (e) => {
+                e.preventDefault();
+                const w = {
+                    romaji: byId('f-romaji').value.trim(),
+                    kana: byId('f-kana').value.trim(),
+                    kanji: byId('f-kanji').value.trim(),
+                    mean: byId('f-mean').value.trim(),
+                    category: byId('f-cat').value,
+                    pos: byId('f-pos').value,
+                    example: byId('f-example').value.trim(),
+                    example_id: byId('f-example-id').value.trim(),
+                };
+                if (!w.romaji || !w.mean) { alert('Romaji dan Arti (ID) wajib diisi.'); return; }
+                const list = loadCustom(); list.push(w); saveCustom(list);
+                dlg.close();
+                // reset
+                ['f-romaji', 'f-kana', 'f-kanji', 'f-mean', 'f-example', 'f-example-id'].forEach(id => byId(id).value = '');
+                renderChips();
+                render();
+            });
+        }
+
+        function initExport() {
+            byId('exportBtn').addEventListener('click', () => {
+                const data = getAllWords();
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'kamus-jepang.json';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            });
+        }
+
+        // ----------------------- Boot -----------------------
+        initChips();
+        initToggles();
+        initSearch();
+        initTheme();
+        initAddDialog();
+        initExport();
+        render();
+    </script>
+</body>
+
+</html>
